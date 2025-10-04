@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  # 1. Spring Boot Application Service
+  ski-app:
+    # Uses the Dockerfile in the current directory (which uses the WAR file)
+    build: .
+    image: gestion-station-skii:latest
+    container_name: ski-app
+    # Map the application port 8081 from the container to the VM host
+    ports:
+      - "8081:8081"
+    # Ensure the app waits for the database to start
+    depends_on:
+      - mysql-db
+    environment:
+      # Pass environment variables needed by the application (optional, but good practice)
+      SPRING_PROFILES_ACTIVE: prod
+
+  # 2. MySQL Database Service
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db
+    # Map MySQL port 3306 from the container to the VM host (optional, for accessing via Workbench)
+    ports:
+      - "3306:3306"
+    environment:
+      # These MUST match the credentials in application.properties
+      MYSQL_ROOT_PASSWORD: devops-secure-password
+      MYSQL_DATABASE: devops
+    # Persist the data outside the container for restarts
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+# Docker Volumes for persistent data storage
+volumes:
+  mysql-data:
